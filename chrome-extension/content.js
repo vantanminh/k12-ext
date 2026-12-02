@@ -1186,6 +1186,7 @@
         }
 
         status.textContent = message;
+        status.title = message;
         status.dataset.state = statusType;
 
         if (root) {
@@ -1270,7 +1271,7 @@
             '<div class="k12ext-heading">K12 Video Runner</div>',
             '<div class="k12ext-subheading">Hoàn thành bài học ngay bằng một lần bấm.</div>',
             `<button type="button" id="${BUTTON_ID}" class="k12ext-button">Hoàn thành bài</button>`,
-            `<div id="${STATUS_ID}" class="k12ext-status" data-state="idle">Sẵn sàng hoàn thành bài học.</div>`
+            `<div id="${STATUS_ID}" class="k12ext-status" data-state="idle">Sẵn sàng.</div>`
         ].join('');
 
         document.body.appendChild(container);

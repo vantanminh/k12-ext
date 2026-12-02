@@ -45,6 +45,7 @@ function createPanel(activeUrl, session = SESSION) {
     };
     const messages = [];
     const tabMessages = [];
+    const storageWrites = [];
     const candidate = { key: 'lesson-1', title: 'HÓA 12.7', subject: 'Hóa học', progress: '0%',
         lessonId: 'lesson-1', href: 'https://hcm.k12online.vn/courseware', coursewareId: 'exercise-1' };
     const chrome = {
@@ -68,7 +69,10 @@ function createPanel(activeUrl, session = SESSION) {
             onUpdated: { addListener() {} }
         },
         storage: {
-            local: { async get(defaults) { return { ...defaults, k12AuthSession: session }; }, async set() {} },
+            local: {
+                async get(defaults) { return { ...defaults, k12AuthSession: session }; },
+                async set(values) { storageWrites.push(values); }
+            },
             onChanged: { addListener() {} }
         }
     };
@@ -78,7 +82,7 @@ function createPanel(activeUrl, session = SESSION) {
     vm.runInContext(readFileSync(join(__dirname, '../chrome-extension/ai-common.js'), 'utf8'), scope);
     vm.runInContext(readFileSync(join(__dirname, '../chrome-extension/lesson-workflow.js'), 'utf8'), scope);
     vm.runInContext(`${readFileSync(join(__dirname, '../chrome-extension/sidepanel.js'), 'utf8')}\nglobalThis.previewSelected = previewSelectedWorkflow; globalThis.selectCandidateForPreview = () => state.selected.add('lesson-1');`, scope);
-    return { elements, messages, tabMessages, scope, ready: onReady };
+    return { elements, messages, tabMessages, storageWrites, scope, ready: onReady };
 }
 
 test('opening the free-learning homepage automatically discovers every lesson page', async () => {
@@ -115,4 +119,20 @@ test('signed-out users only see the login gate and nothing is scanned', async ()
     assert.equal(panel.elements.get('app-tabs').hidden, true);
     assert.deepEqual(panel.messages, []);
     assert.deepEqual(panel.tabMessages, []);
+});
+
+test('privacy guard toggle shows the current state and saves changes', async () => {
+    const panel = createPanel('https://hcm.k12online.vn/79000729/page/LMS/Lesson/Student/teacherList?site=2003644');
+    await panel.ready();
+    const toggle = panel.elements.get('privacy-guard-toggle');
+    const status = panel.elements.get('privacy-guard-status');
+    assert.equal(toggle.checked, true);
+    assert.equal(status.dataset.enabled, 'true');
+    assert.match(status.textContent, /Đang bật/);
+
+    toggle.checked = false;
+    await toggle.listeners.change();
+    assert.equal(panel.storageWrites.at(-1).k12PrivacyGuardEnabled, false);
+    assert.equal(status.dataset.enabled, 'false');
+    assert.match(status.textContent, /Đang tắt/);
 });

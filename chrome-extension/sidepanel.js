@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', init);
 
 const QUICK_BUTTON_KEY = 'k12QuickButtonEnabled';
+const PRIVACY_GUARD_KEY = 'k12PrivacyGuardEnabled';
 const AUTO_COMMENT_ENABLED_KEY = 'k12AutoCommentEnabled';
 const AUTO_COMMENT_PROFILE_KEY = 'k12AutoCommentProfile';
 const SUBJECT_RULES_KEY = 'k12SubjectRules';
@@ -13,6 +14,7 @@ const state = {
     results: new Map(),
     processing: false,
     quickButtonEnabled: true,
+    privacyGuardEnabled: true,
     autoCommentEnabled: false,
     commentProfile: { name: '', className: '', studentId: '' },
     subjectRules: {},
@@ -49,6 +51,8 @@ const elements = {
     previewSelected: document.getElementById('preview-selected'),
     bulkStatus: document.getElementById('bulk-status'),
     quickButtonToggle: document.getElementById('quick-button-toggle'),
+    privacyGuardToggle: document.getElementById('privacy-guard-toggle'),
+    privacyGuardStatus: document.getElementById('privacy-guard-status'),
     autoCommentToggle: document.getElementById('auto-comment-toggle'),
     commentName: document.getElementById('comment-name'),
     commentClass: document.getElementById('comment-class'),
@@ -100,6 +104,7 @@ async function init() {
     elements.apiExport.addEventListener('click', exportApiCapture);
     [elements.aiServerUrl, elements.aiServerToken].forEach(input => input.addEventListener('change', saveAiSettings));
     elements.quickButtonToggle.addEventListener('change', updateQuickButtonSetting);
+    elements.privacyGuardToggle.addEventListener('change', updatePrivacyGuardSetting);
     elements.autoCommentToggle.addEventListener('change', updateAutoCommentSetting);
     [elements.commentName, elements.commentClass, elements.commentStudentId].forEach((input) => {
         input.addEventListener('input', updateCommentPreview);
@@ -109,6 +114,7 @@ async function init() {
 
     const settings = await chrome.storage.local.get({
         [QUICK_BUTTON_KEY]: true,
+        [PRIVACY_GUARD_KEY]: true,
         [AUTO_COMMENT_ENABLED_KEY]: false,
         [AUTO_COMMENT_PROFILE_KEY]: { name: '', className: '', studentId: '' },
         [SUBJECT_RULES_KEY]: {},
@@ -135,6 +141,9 @@ async function init() {
     }
     state.quickButtonEnabled = settings[QUICK_BUTTON_KEY] !== false;
     elements.quickButtonToggle.checked = state.quickButtonEnabled;
+    state.privacyGuardEnabled = settings[PRIVACY_GUARD_KEY] !== false;
+    elements.privacyGuardToggle.checked = state.privacyGuardEnabled;
+    renderPrivacyGuardStatus();
     state.autoCommentEnabled = settings[AUTO_COMMENT_ENABLED_KEY] === true;
     state.commentProfile = normalizeCommentProfile(settings[AUTO_COMMENT_PROFILE_KEY]);
     state.subjectRules = settings[SUBJECT_RULES_KEY] || {};
@@ -163,6 +172,12 @@ async function init() {
         if (changes[QUICK_BUTTON_KEY]) {
             state.quickButtonEnabled = changes[QUICK_BUTTON_KEY].newValue !== false;
             elements.quickButtonToggle.checked = state.quickButtonEnabled;
+        }
+
+        if (changes[PRIVACY_GUARD_KEY]) {
+            state.privacyGuardEnabled = changes[PRIVACY_GUARD_KEY].newValue !== false;
+            elements.privacyGuardToggle.checked = state.privacyGuardEnabled;
+            renderPrivacyGuardStatus();
         }
 
         if (changes[AUTO_COMMENT_ENABLED_KEY]) {
@@ -1109,6 +1124,22 @@ async function updateQuickButtonSetting() {
             enabled: state.quickButtonEnabled
         });
     }
+}
+
+function renderPrivacyGuardStatus() {
+    elements.privacyGuardStatus.dataset.enabled = String(state.privacyGuardEnabled);
+    elements.privacyGuardStatus.textContent = state.privacyGuardEnabled
+        ? 'Đang bật: che chuyển tab/mất focus, chặn fullscreen tự động và beacon thoát trang.'
+        : 'Đang tắt: trang có thể nhận biết chuyển tab, mất focus và sự kiện thoát trang.';
+}
+
+async function updatePrivacyGuardSetting() {
+    state.privacyGuardEnabled = elements.privacyGuardToggle.checked;
+    await chrome.storage.local.set({ [PRIVACY_GUARD_KEY]: state.privacyGuardEnabled });
+    renderPrivacyGuardStatus();
+    elements.settingsStatus.textContent = state.privacyGuardEnabled
+        ? 'Đã bật chống theo dõi trạng thái trên trang K12.'
+        : 'Đã tắt chống theo dõi trạng thái. Nếu trang hoạt động khác lạ, hãy tải lại tab K12.';
 }
 
 function openExtensionManager() {

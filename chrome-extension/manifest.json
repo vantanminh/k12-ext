@@ -3,7 +3,7 @@
   "minimum_chrome_version": "114",
   "name": "K12 Video Runner",
   "description": "Chọn, hoàn thành và tùy chọn bình luận bài học K12 từ sidebar Chrome.",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "action": {
     "default_title": "K12 Video Runner"
   },
@@ -19,8 +19,36 @@
   ],
   "content_scripts": [
     {
-      "matches": ["https://hcm.k12online.vn/*"],
-      "js": ["api-observer.js", "page-actions.js"],
+      "matches": [
+        "https://hcm.k12online.vn/*"
+      ],
+      "js": [
+        "privacy-guard.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    },
+    {
+      "matches": [
+        "https://hcm.k12online.vn/*"
+      ],
+      "js": [
+        "privacy-guard-settings.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    },
+    {
+      "matches": [
+        "https://hcm.k12online.vn/*"
+      ],
+      "js": [
+        "api-observer.js",
+        "page-actions.js"
+      ],
       "world": "MAIN",
       "run_at": "document_start"
     },
@@ -46,5 +74,7 @@
     "http://127.0.0.1/*",
     "http://localhost/*"
   ],
-  "optional_host_permissions": ["https://*/*"]
+  "optional_host_permissions": [
+    "https://*/*"
+  ]
 }

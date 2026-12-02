@@ -172,6 +172,20 @@
                 </div>
 
                 <div class="settings-card">
+                    <label class="setting-row" for="privacy-guard-toggle">
+                        <span class="setting-copy">
+                            <strong>Chống theo dõi trạng thái</strong>
+                            <span>Giữ trang luôn hiển thị, che thao tác chuyển tab/mất focus, chặn fullscreen tự động và beacon khi thoát trang.</span>
+                        </span>
+                        <span class="switch">
+                            <input id="privacy-guard-toggle" type="checkbox">
+                            <span class="switch-track" aria-hidden="true"></span>
+                        </span>
+                    </label>
+                    <div id="privacy-guard-status" class="privacy-guard-status" aria-live="polite"></div>
+                </div>
+
+                <div class="settings-card">
                     <label class="setting-row" for="auto-comment-toggle">
                         <span class="setting-copy">
                             <strong>Bình luận mặc định</strong>

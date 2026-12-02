@@ -349,6 +349,26 @@ main { flex: 1; }
 .comment-preview-line { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
 .comment-preview-line span { color: var(--text-2); font-weight: 650; }
 
+.privacy-guard-status {
+    display: none;
+    margin-top: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.45;
+}
+.privacy-guard-status[data-enabled="true"] {
+    display: block;
+    background: var(--success-soft);
+    color: var(--accent);
+}
+.privacy-guard-status[data-enabled="false"] {
+    display: block;
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
 .subject-rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 11px; }
 .subject-rule { display: grid; align-content: start; gap: 8px; padding: 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
 .subject-rule strong { color: var(--text); font-size: 12.5px; }

@@ -1,4 +1,4 @@
-# K12 Video Runner 1.9.0
+# K12 Video Runner 1.10.0
 
 Tiện ích Chrome quản lý bài học K12 từ trang **Bài giảng học tự do**. Backend Rust nhận đề, gọi OpenAI và trả đáp án. Cookie và token đăng nhập K12 được giữ trong trình duyệt.
 
@@ -20,6 +20,17 @@ Chrome cần thư mục đã giải nén, không nạp trực tiếp ZIP. Workfl
 - **Chạy quy trình theo môn cho bài đã chọn** mở tab nền của từng bài, nhận diện các tài liệu/video/bài tập bên trong rồi thực hiện quy tắc đã chọn. Các tab do tiện ích tạo sẽ được đóng sau khi xử lý.
 - **Xem trước quy trình** chỉ đọc cấu trúc bài và hiện rõ mỗi tài liệu, video, bài tập cùng thao tác dự kiến. Nút này không đánh dấu tiến độ, nộp đáp án hoặc gửi bình luận lên K12.
 - Tiến độ 100% chỉ được hiển thị khi K12 xác nhận đúng nội dung. Lỗi từng bài được giữ trên thẻ để xem lại.
+
+## Chống theo dõi trạng thái
+
+Mục **Quản lý → Chống theo dõi trạng thái** mặc định bật và có trạng thái Đang bật/Đang tắt ngay dưới nút gạt. Khi bật, tiện ích chạy một lớp bảo vệ trong trang K12 để:
+
+- giữ `document.visibilityState` là `visible`, `document.hidden` là `false` và `document.hasFocus()` là `true`;
+- chặn các sự kiện trình duyệt dùng để nhận biết chuyển tab hoặc mất focus như `visibilitychange`, `blur`, `focus`, rời khỏi viewport bằng chuột/con trỏ;
+- chặn các sự kiện thoát trang `beforeunload`, `pagehide`, `unload`, `freeze` và không gửi `navigator.sendBeacon` trong lúc trang đang thoát;
+- chặn website bật fullscreen bằng JavaScript nhưng vẫn giữ trạng thái API nhất quán để tránh bị phát hiện.
+
+Các sự kiện synthetic do chính trang tự phát vẫn hoạt động để hạn chế dấu vết khác biệt. Nếu tắt tính năng, lớp bảo vệ chuyển về pass-through; nên tải lại tab K12 nếu trang đã khởi tạo logic theo trạng thái trước đó.
 
 ## Quy tắc theo môn
 
